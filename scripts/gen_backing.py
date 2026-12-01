@@ -24,3 +24,26 @@ def backing(w, h):
     body = (f'<g clip-path="url(#bk-clip)"><rect width="{w}" height="{h}" fill="url(#bk-base)"/>{glows}<rect width="{w}" height="{h}" fill="url(#bk-dots)"/></g>'
             f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="21.5" fill="none" stroke="#7fe8c0" stroke-opacity=".18"/>')
     return defs, body
+
+
+# ------------------------------------------------------------------ the whole-page column
+def column_backing(w, total, y0, h):
+    """The green blend for ONE slice (y0 .. y0+h) of the page-long column. Every slice is drawn in the same coordinate system (0 .. total),
+    so neighbouring slices join without a seam: same gradient, same glows, same dot field."""
+    cyc = ["#0f3a2b", "#0c2a2c", "#112a3c", "#103726"]
+    n = max(2, round(total / 1700) * 2)
+    stops = "".join(f'<stop offset="{i / n:.4f}" stop-color="{cyc[i % 4]}"/>' for i in range(n + 1))
+    defs = (f'<linearGradient id="bk-base" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{total}">{stops}</linearGradient>'
+            + "".join(f'<radialGradient id="bk-g{i}"><stop offset="0" stop-color="{c}" stop-opacity=".40"/><stop offset=".5" stop-color="{c}" stop-opacity=".15"/>'
+                      f'<stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>' for i, c in enumerate(GLOWS))
+            + '<pattern id="bk-dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#c9ffe6" fill-opacity=".11"/></pattern>')
+    step, glows, k, y = 330, "", 0, 40
+    while y < total + step / 2:
+        if y0 - 300 < y < y0 + h + 300:                        # only the glows that can reach this slice
+            x = w * (.04 if k % 2 == 0 else .96)
+            glows += (f'<ellipse class="{"bk-a" if k % 2 == 0 else "bk-b"}" style="animation-delay:{-k * 2.7:.1f}s" cx="{x:.0f}" cy="{y}" rx="{w * .44:.0f}" ry="290" '
+                      f'fill="url(#bk-g{k % len(GLOWS)})"/>')
+        y += step
+        k += 1
+    body = (f'<g transform="translate(0,{-y0})"><rect width="{w}" height="{total}" fill="url(#bk-base)"/>{glows}<rect width="{w}" height="{total}" fill="url(#bk-dots)"/></g>')
+    return defs, body
