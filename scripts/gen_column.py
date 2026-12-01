@@ -1,0 +1,294 @@
+"""Builds the whole page as ONE continuous green column made of stacked, seamless pictures.
+
+Every picture is drawn in the same 1056-unit-wide space, 28 units in from each edge, over a slice of one page-long green background, so
+neighbouring pictures join with no seam. Cards that already existed (hero, tiles, expertise, tech stack, contact) keep their own colours
+and contents untouched; they simply sit inside the column. The paragraphs and headings are drawn as pictures too (their wording lives in
+readme_content.py), so the green panel can reach all the way from the hero to the contact card."""
+import base64
+import re
+import struct
+import zlib
+from html import escape
+
+from assetlib import BODY, FONT, INK, MUTED, OUT, WRITTEN, round_path
+from gen_backing import CSS as BK_CSS, column_backing
+from gen_compose import _inner, _namespace
+import readme_content as C
+
+CW, M, R = 1056, 28, 22                      # column width, side margin, card corner radius
+HEAD_A, HEAD_B = "#82b4ff", "#aaa6ff"         # the heading blue -> indigo, lightened a little so it reads on green
+LINK = "#8dbcff"
+
+
+# ------------------------------------------------------------------ text layout
+def _runs(md):
+    """'plain **bold** *italic*' -> [(text, 'n'|'b'|'i')]"""
+    out = []
+    for part in re.split(r"(\*\*.+?\*\*|\*.+?\*)", md):
+        if not part:
+            continue
+        if part.startswith("**"):
+            out.append((part[2:-2], "b"))
+        elif part.startswith("*"):
+            out.append((part[1:-1], "i"))
+        else:
+            out.append((part, "n"))
+    return out
+
+
+def _w(word, st, size):
+    return len(word) * size * (.535 if st == "b" else .49)
+
+
+def _units(md):
+    """Words, where punctuation that touches a bold word (e.g. '**company**,') stays glued to it: [[(text, style), ...], ...]"""
+    units, cur, glue = [], [], False
+    for text, st in _runs(md):
+        for tok in re.findall(r"\S+|\s+", text):
+            if tok.isspace():
+                if cur:
+                    units.append(cur)
+                    cur = []
+                continue
+            cur.append((tok, st))
+    if cur:
+        units.append(cur)
+    return units
+
+
+def layout(md, width, size):
+    lines, cur, cw = [], [], 0
+    sp = size * .27
+    for u in _units(md):
+        uw = sum(_w(t, st, size) for t, st in u)
+        if cur and cw + sp + uw > width:
+            lines.append(cur)
+            cur, cw = [], 0
+        cw += (sp if cur else 0) + uw
+        cur.append(u)
+    lines.append(cur)
+    return lines
+
+
+def text_lines(lines, x, y, size, lh):
+    out = ""
+    for i, ln in enumerate(lines):
+        spans = ""
+        for u in ln:
+            for t, st in u:
+                fill, wt, it = {"n": (BODY, 400, "normal"), "b": (INK, 700, "normal"), "i": (BODY, 400, "italic")}[st]
+                spans += f'<tspan fill="{fill}" font-weight="{wt}" font-style="{it}">{escape(t)}</tspan>'
+            spans += " "
+        out += f'<text x="{x}" y="{y + i * lh}" xml:space="preserve" style="font-family:{FONT};font-size:{size}px">{spans.rstrip()}</text>'
+    return out
+
+
+def plain(md):
+    return "".join(t for t, _ in _runs(md))
+
+
+# ------------------------------------------------------------------ pieces
+class Piece:
+    def __init__(self, name, h, fg, href=None, anchor=None, alt="", corners=(0, 0, 0, 0), defs=""):
+        self.name, self.h, self.fg, self.href, self.anchor, self.alt, self.corners, self.defs = name, h, fg, href, anchor, alt, corners, defs
+        self.y0 = 0
+
+
+def heading_piece(key, anchor):
+    label = C.HEADINGS[key]
+    h = 90
+    fg = (f'<defs><linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="{M}" y1="0" x2="{M + 560}" y2="0"><stop offset="0" stop-color="{HEAD_A}"/>'
+          f'<stop offset="1" stop-color="{HEAD_B}"/></linearGradient><linearGradient id="hu" gradientUnits="userSpaceOnUse" x1="{M}" y1="0" x2="{CW - M}" y2="0">'
+          f'<stop offset="0" stop-color="{HEAD_A}"/><stop offset="1" stop-color="{HEAD_B}"/></linearGradient></defs>'
+          f'<text x="{M}" y="58" style="font:800 30px {FONT};fill:url(#hg);letter-spacing:-.3px">{escape(label)}</text>'
+          f'<rect class="grow" x="{M}" y="71" width="{CW - 2 * M}" height="3" rx="1.5" fill="url(#hu)"/>')
+    return Piece(f"c-{key}-h", h, fg, anchor=anchor, alt=label)
+
+
+def quote_piece(name, md, bar=True):
+    size, lh, x = 19, 29, M + (24 if bar else 0)
+    lines = layout(md, CW - M - x - 16, size)
+    h = 8 + len(lines) * lh + 14
+    fg = text_lines(lines, x, 8 + 21, size, lh)
+    if bar:
+        fg = f'<rect x="{M}" y="8" width="4" height="{len(lines) * lh - 2}" rx="2" fill="#9ad8bd" fill-opacity=".55"/>' + fg
+    return Piece(name, h, fg, alt=plain(md))
+
+
+def link_piece(name, icon, label, text, url, note=None):
+    h = 50
+    ico = {"trophy": ('<path d="M-7 -9H7V-2a7 7 0 0 1-14 0Z M-7 -6H-12a5 5 0 0 0 6 6 M7 -6H12a5 5 0 0 1-6 6 M0 5V10 M-5 12H5" fill="none" stroke="#f2b24d" stroke-width="2.4" '
+                       'stroke-linecap="round" stroke-linejoin="round"/>'),
+           "camera": ('<rect x="-12" y="-7" width="18" height="14" rx="3" fill="none" stroke="#8dbcff" stroke-width="2.4"/><path d="M6 -2L13 -6V6L6 2" fill="none" '
+                      'stroke="#8dbcff" stroke-width="2.4" stroke-linejoin="round"/>')}[icon]
+    lw = len(label) * 19 * .56
+    tx = M + 40
+    fg = (f'<g transform="translate({M + 14},26)">{ico}</g>'
+          f'<text x="{tx}" y="32" xml:space="preserve" style="font-family:{FONT};font-size:19px"><tspan fill="{INK}" font-weight="700">{escape(label)}</tspan> '
+          f'<tspan fill="{LINK}" text-decoration="underline">{escape(text)}</tspan>'
+          + (f' <tspan fill="{BODY}" font-style="italic">{escape(note)}</tspan>' if note else "") + '</text>')
+    return Piece(name, h, fg, href=url, alt=f"{label} {text}" + (f" {note}" if note else ""))
+
+
+def jpeg_size(path):
+    d = path.read_bytes()
+    i = 2
+    while i < len(d):
+        if d[i] != 0xFF:
+            i += 1
+            continue
+        mk = d[i + 1]
+        if 0xC0 <= mk <= 0xCF and mk not in (0xC4, 0xC8, 0xCC):
+            h, w = struct.unpack(">HH", d[i + 5:i + 9])
+            return w, h
+        i += 2 + struct.unpack(">H", d[i + 2:i + 4])[0]
+    raise ValueError("no size")
+
+
+def slide_piece(name):
+    jpg = OUT / "aws-nova-competition-results.jpg"
+    w, h0 = jpeg_size(jpg)
+    iw = CW - 2 * M
+    ih = round(iw * h0 / w)
+    data = base64.b64encode(jpg.read_bytes()).decode()
+    fg = (f'<defs><clipPath id="sl"><rect x="{M}" y="0" width="{iw}" height="{ih}" rx="14"/></clipPath></defs>'
+          f'<image href="data:image/jpeg;base64,{data}" x="{M}" y="0" width="{iw}" height="{ih}" clip-path="url(#sl)" preserveAspectRatio="xMidYMid slice"/>'
+          f'<rect x="{M + .5}" y=".5" width="{iw - 1}" height="{ih - 1}" rx="13.5" fill="none" stroke="#fff" stroke-opacity=".14"/>')
+    return Piece(name, ih + 14, fg, href=C.AWS_LINK["url"], alt=C.ALTS["aws-nova-competition-results"])
+
+
+def raw(name):
+    s = (OUT / name).read_text()
+    (OUT / name).unlink(missing_ok=True)
+    WRITTEN.discard(name)
+    return s
+
+
+def card_piece(name, raw_svg, x, y, scale=1.0, bottom=14, href=None, alt="", clip_corners=(R, R, R, R), top=0):
+    w, h, inner = _inner(_namespace(raw_svg, f"{name}_"))
+    cw, ch = w * scale, h * scale
+    rid = f"cc{zlib.crc32(name.encode()) % 10**6}"
+    fg = (f'<defs><clipPath id="{rid}"><path d="{round_path(cw, ch, *clip_corners)}"/></clipPath></defs>'
+          f'<g transform="translate({x},{y + top})"><g clip-path="url(#{rid})"><svg width="{cw:g}" height="{ch:g}" viewBox="0 0 {w:g} {h:g}">{inner}</svg></g></g>')
+    return Piece(name, top + ch + bottom, fg, href=href, alt=alt)
+
+
+# ------------------------------------------------------------------ the page
+def build_pieces():
+    P, masters = [], {}
+
+    def add(piece, row=None):
+        piece.row = row or piece.name
+        P.append(piece)
+        return piece
+
+    # ---- menu + hero: one card (tabs docked on the hero), drawn once and cut into six clickable slices
+    grp = ""
+    for k, (f, x, y) in enumerate([(f"nav-{n}.svg", i * 200, 0) for i, n in enumerate(("award", "projects", "expertise", "tech", "contact"))] + [("hero.svg", 0, 84)]):
+        w, h, inner = _inner(_namespace(raw(f), f"t{k}_"))
+        grp += f'<svg x="{x}" y="{y}" width="{w:g}" height="{h:g}" viewBox="0 0 {w:g} {h:g}">{inner}</svg>'
+    masters["top"] = dict(h=M + 574, first="c-tab-awards", corners=(R, R, 0, 0),
+                          content=(f'<defs><clipPath id="mt"><path d="{round_path(1000, 574, R, R, R, R)}"/></clipPath></defs><g transform="translate({M},{M})">'
+                                   f'<g clip-path="url(#mt)"><rect width="1000" height="574" fill="#0e0f11"/>{grp}</g></g>'))
+    xs = [0, M + 200, M + 400, M + 600, M + 800, CW]
+    for i, key in enumerate(("awards", "projects", "expertise", "tech", "contact")):
+        tgt = "award" if key == "awards" else key
+        p = add(Piece(f"c-tab-{key}", M + 84, None, href=f"https://github.com/anandapurva55#user-content-{tgt}", alt=C.ALTS[f"top-{key}"]), "tabs")
+        p.master, p.window, p.w = "top", (xs[i], 0, xs[i + 1] - xs[i], M + 84), xs[i + 1] - xs[i]
+    p = add(Piece("c-hero", 490, None, anchor="hero-card", alt=C.ALTS["top-hero"]))
+    p.master, p.window, p.w = "top", (0, M + 84, CW, 490), CW
+
+    # ---- awards
+    add(heading_piece("award", "award"))
+    add(quote_piece("c-award-text", C.AWARD))
+    add(slide_piece("c-award-slide"))
+    add(link_piece("c-award-link1", "trophy", C.AWS_LINK["label"], C.AWS_LINK["text"], C.AWS_LINK["url"]))
+    add(link_piece("c-award-link2", "camera", C.DEMO_LINK["label"], C.DEMO_LINK["text"], C.DEMO_LINK["url"], C.DEMO_LINK["note"]))
+    add(heading_piece("academic", "academic"))
+    add(quote_piece("c-academic-text", C.ACADEMIC))
+
+    # ---- projects
+    add(heading_piece("projects", "projects"))
+    add(quote_piece("c-projects-text", C.PROJECTS_INTRO, bar=False))
+    urls = {"claims": "agentic-claims-adjudication-aws", "mcp-bench": "multi-source-mcp-benchmark", "multicloud": "multi-cloud-mcp-server",
+            "causal": "antimicrobial-stewardship-causal-inference-llm-agent-benchmark", "complaint": "hybrid-complaint-risk-ai", "taxi": "nyc-taxi-forecasting"}
+    link = lambda k: f"https://github.com/anandapurva55/{urls[k]}"
+    add(card_piece("c-tile-claims", raw("tile-claims.svg"), M, 0, 1.0, href=link("claims"), alt=C.ALTS["tile-claims"]))
+    half = 486 / 500
+    for n, (left, right) in enumerate((("mcp-bench", "multicloud"), ("causal", "complaint"))):
+        a = add(card_piece(f"c-tile-{left}", raw(f"tile-{left}.svg"), M, 0, half, href=link(left), alt=C.ALTS[f"tile-{left}"]), f"pair{n}")
+        b = add(card_piece(f"c-tile-{right}", raw(f"tile-{right}.svg"), 14, 0, half, href=link(right), alt=C.ALTS[f"tile-{right}"]), f"pair{n}")
+        a.half, b.half, a.w, b.w = 0, 1, CW / 2, CW / 2
+    add(card_piece("c-tile-taxi", raw("tile-taxi.svg"), M, 0, 1.0, href=link("taxi"), alt=C.ALTS["tile-taxi"]))
+
+    # ---- expertise and tech stack: the existing cards, unchanged, inside the column
+    add(heading_piece("expertise", "expertise"))
+    add(card_piece("c-expertise", raw("stack.svg"), 0, 0, 1.0, alt=C.ALTS["stack"], clip_corners=(0, 0, 0, 0))).anchor = "expertise-card"
+    add(heading_piece("tech", "tech"))
+    add(card_piece("c-tech", raw("toolbox.svg"), 0, 0, 1.0, alt=C.ALTS["toolbox"], clip_corners=(0, 0, 0, 0))).anchor = "tech-card"
+
+    # ---- contact: the card and its two buttons, one card cut into three clickable slices
+    add(heading_piece("contact", "contact"))
+    grp = ""
+    for k, (f, x, y) in enumerate((("cta.svg", 0, 0), ("bar-email.svg", 0, 352), ("bar-whatsapp.svg", 500, 352))):
+        w, h, inner = _inner(_namespace(raw(f), f"k{k}_"))
+        grp += f'<svg x="{x}" y="{y}" width="{w:g}" height="{h:g}" viewBox="0 0 {w:g} {h:g}">{inner}</svg>'
+    ch = 352 + 134
+    masters["contact"] = dict(h=ch + M, first="c-contact-card", corners=(0, 0, R, R),
+                              content=(f'<defs><clipPath id="mc"><path d="{round_path(1000, ch, R, R, R, R)}"/></clipPath></defs><g transform="translate({M},0)">'
+                                       f'<g clip-path="url(#mc)"><rect width="1000" height="{ch}" fill="#17191d"/>{grp}</g></g>'))
+    for key, win, href, anchor in (("card", (0, 0, CW, 352), None, "contact-card"), ("email", (0, 352, CW / 2, ch - 352 + M), "mailto:anandapurva228@gmail.com", None),
+                                   ("whatsapp", (CW / 2, 352, CW / 2, ch - 352 + M), "https://wa.me/917903283465", None)):
+        p = add(Piece(f"c-contact-{key}", win[3], None, href=href, anchor=anchor, alt=C.ALTS[f"contact-{key}"]), "bars" if key != "card" else None)
+        p.master, p.window, p.w = "contact", win, win[2]
+    return P, masters
+
+
+def write_all(P, masters):
+    # vertical offsets in the page-long coordinate system; pieces that share a row (tabs, half tiles, buttons) share one offset
+    y, rows = 0, {}
+    for p in P:
+        if p.row not in rows:
+            rows[p.row] = [y, p.h]
+            y += p.h
+        else:
+            rows[p.row][1] = max(rows[p.row][1], p.h)
+    total = y
+    for p in P:
+        p.y0, p.h = rows[p.row]
+    for p in P:
+        if getattr(p, "master", None):
+            m = masters[p.master]
+            ym = next(q for q in P if q.name == m["first"]).y0
+            wx, wy, ww, wh = p.window
+            bdefs, bbody = column_backing(CW, total, ym, m["h"])
+            body = (f'<defs>{bdefs}<clipPath id="oc"><path d="{round_path(CW, m["h"], *m["corners"])}"/></clipPath></defs>'
+                    f'<g clip-path="url(#oc)">{bbody}{m["content"]}</g>')
+            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{ww:g}" height="{wh:g}" viewBox="{wx:g} {wy:g} {ww:g} {wh:g}"><style>{BK_CSS}</style>{body}</svg>')
+        else:
+            w = getattr(p, "w", CW)
+            bdefs, bbody = column_backing(CW, total, p.y0, p.h)
+            shift = f' transform="translate({-w * getattr(p, "half", 0)},0)"' if hasattr(p, "half") else ""
+            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:g}" height="{p.h:g}" viewBox="0 0 {w:g} {p.h:g}"><defs>{bdefs}</defs>'
+                   f'<style>{BK_CSS}@keyframes grow{{from{{transform:scaleX(0)}}to{{transform:scaleX(1)}}}}.grow{{transform-box:fill-box;transform-origin:0 50%;animation:grow 1.2s ease-out both}}</style>'
+                   f'<g{shift}>{bbody}</g>{p.fg}</svg>')
+        (OUT / f"{p.name}.svg").write_text(svg, encoding="utf-8")
+        WRITTEN.add(f"{p.name}.svg")
+    return total
+
+
+def readme_block(P):
+    """The README body: every picture in order, no blank lines, so the pictures stack with no gaps."""
+    lines, prev_row = [], None
+    for p in P:
+        pct = f"{(getattr(p, 'w', CW) / CW) * 100:.4f}".rstrip("0").rstrip(".")
+        if hasattr(p, "half"):
+            pct = "49.99"                              # both halves equal, so they have exactly the same height and no hairline between rows
+        img = f'<img src="assets/{p.name}.svg" alt="{escape(p.alt, quote=True)}" width="{pct}%" align="top"/>'
+        tag = f'<a href="{escape(p.href)}">{img}</a>' if p.href else f'<a name="{p.anchor or p.name}">{img}</a>'
+        if lines and p.row == prev_row and p.row is not None:
+            lines[-1] += tag
+        else:
+            lines.append(tag)
+        prev_row = p.row
+    return '<div align="center">\n' + "\n".join(lines) + "\n</div>\n"

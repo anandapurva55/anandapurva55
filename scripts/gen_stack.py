@@ -111,7 +111,8 @@ CARDS = [
 ]
 
 
-def stack():
+def stack(column=False):
+    """column=True: drawn without its own panel, for the page-long green column (the card is then 1056 wide, 28 from each edge)."""
     W, x0, tw = 1000, 76, 924
     gap = 52                                       # room for the verb that connects one tier to the next
     out = ""
@@ -234,8 +235,8 @@ def stack():
            ".gbar{transform-box:fill-box;transform-origin:0 50%;animation:gbar 3.6s ease-out infinite}"
            ".glow{animation:glow 7s ease-in-out infinite}.breath{animation:breath 3.2s ease-in-out infinite}"
            ".ring{transform-box:fill-box;transform-origin:center;opacity:0;animation:ring 4.5s ease-out infinite}" + FLOW_CSS + RM)
-    pad, head_h = 22, 80
-    chain_x = [522 + (i - 2) * 190 for i in range(5)]
+    pad, head_h = (28 if column else 22), 80
+    chain_x = [pad + 500 + (i - 2) * 190 for i in range(5)]
     chain_cols = [LAV, SKY, EM, ROSE, AM]
     chain_names = ["MATH", "ML", "GENAI", "AGENTS", "PRODUCTION"]
     cy_ = pad + 42
@@ -245,7 +246,7 @@ def stack():
                   f'<text x="{xx}" y="{cy_ - 16}" text-anchor="middle" style="font:700 10.5px {MONO};fill:#a9e6cb;letter-spacing:1.4px">{nm}</text>')
     from gen_sections import GROW
     gdef, ghead = "", ""
-    bk_defs, bk_body = backing(W + 2 * pad, H + 2 * pad + head_h)
+    bk_defs, bk_body = ("", "") if column else backing(W + 2 * pad, H + 2 * pad + head_h)
     write("stack.svg", f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W + 2 * pad}" height="{H + 2 * pad + head_h}" viewBox="0 0 {W + 2 * pad} {H + 2 * pad + head_h}">
   <defs>{BLUR}{gdef}{bk_defs}</defs>
   <style>{css}{GROW}{BK_CSS}</style>

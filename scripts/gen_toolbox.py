@@ -76,7 +76,7 @@ GROUPS = [
 ]
 
 
-def toolbox():
+def toolbox(column=False):
     from gen_signatures import CSS as SIG_CSS, scene
     W, cols, cw, rh = 1000, 10, 100, 100
     y, out, n_logo, n_mono = 0, "", 0, 0
@@ -131,7 +131,7 @@ def toolbox():
     pad, head_h = 28, 0
     from gen_sections import GROW
     gdef, ghead = "", ""
-    bk_defs, bk_body = backing(W + 2 * pad, H + 2 * pad + head_h)
+    bk_defs, bk_body = ("", "") if column else backing(W + 2 * pad, H + 2 * pad + head_h)
     write("toolbox.svg", f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W + 2 * pad}" height="{H + 2 * pad + head_h}" viewBox="0 0 {W + 2 * pad} {H + 2 * pad + head_h}">
   <defs>{adefs}{gdef}{bk_defs}</defs>
   <style>{BK_CSS}{css}{GROW}</style>
