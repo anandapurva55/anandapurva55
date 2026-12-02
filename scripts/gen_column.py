@@ -15,6 +15,8 @@ from gen_backing import CSS as BK_CSS, column_backing
 from gen_compose import _inner, _namespace
 import readme_content as C
 
+import os
+TAB_BASE = os.environ.get("TAB_BASE", "https://github.com/anandapurva55")   # set to a branch address to test the tabs before merging
 CW, M, R = 1056, 28, 22                      # column width, side margin, card corner radius
 HEAD_A, HEAD_B, BODY, INK, LINK = "#82b4ff", "#aaa6ff", "#d9d5cc", "#f4f0e8", "#8dbcff"     # light text for the green sections
 
@@ -208,8 +210,8 @@ def build_pieces():
                                    f'<g clip-path="url(#mt)"><rect width="1000" height="574" fill="#0e0f11"/>{grp}</g></g>'))
     xs = [0, M + 200, M + 400, M + 600, M + 800, CW]
     for i, key in enumerate(("awards", "projects", "expertise", "tech", "contact")):
-        tgt = {"awards": "c-award-text", "projects": "c-projects-text", "expertise": "expertise-card", "tech": "tech-card", "contact": "contact-card"}[key]   # inside each section, so the tab opens it
-        p = add(Piece(f"c-tab-{key}", M + 84, None, href=f"https://github.com/anandapurva55#user-content-{tgt}", alt=C.ALTS[f"top-{key}"]), "tabs")
+        tgt = {"awards": "award", "projects": "projects", "expertise": "expertise", "tech": "tech", "contact": "contact"}[key]   # the heading, which is always visible
+        p = add(Piece(f"c-tab-{key}", M + 84, None, href=f"{TAB_BASE}#user-content-{tgt}", alt=C.ALTS[f"top-{key}"]), "tabs")
         p.master, p.window, p.w = "top", (xs[i], 0, xs[i + 1] - xs[i], M + 84), xs[i + 1] - xs[i]
     p = add(Piece("c-hero", 490, None, anchor="hero-card", alt=C.ALTS["top-hero"]))
     p.master, p.window, p.w = "top", (0, M + 84, CW, 490), CW
