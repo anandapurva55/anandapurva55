@@ -210,7 +210,7 @@ def build_pieces():
                                    f'<g clip-path="url(#mt)"><rect width="1000" height="574" fill="#0e0f11"/>{grp}</g></g>'))
     xs = [0, M + 200, M + 400, M + 600, M + 800, CW]
     for i, key in enumerate(("awards", "projects", "expertise", "tech", "contact")):
-        tgt = {"awards": "award", "projects": "projects", "expertise": "expertise", "tech": "tech", "contact": "contact"}[key]   # the heading, which is always visible
+        tgt = {"awards": "c-award-text", "projects": "c-projects-text", "expertise": "expertise-card", "tech": "tech-card", "contact": "contact-card"}[key]   # inside each section, so the tab opens it and scrolls there
         p = add(Piece(f"c-tab-{key}", M + 84, None, href=f"{TAB_BASE}#user-content-{tgt}", alt=C.ALTS[f"top-{key}"]), "tabs")
         p.master, p.window, p.w = "top", (xs[i], 0, xs[i + 1] - xs[i], M + 84), xs[i + 1] - xs[i]
     p = add(Piece("c-hero", 490, None, anchor="hero-card", alt=C.ALTS["top-hero"]))
