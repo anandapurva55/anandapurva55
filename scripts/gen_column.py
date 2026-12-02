@@ -337,7 +337,7 @@ def readme_block(P):
             pct = "49.99"                              # both halves equal, so they have exactly the same height and no hairline between rows
         if p.name.endswith("-h"):
             pct = "92"                                 # leaves room for the open/close arrow on the same line (GitHub's column is narrower than my local test)
-        img = f'<img src="assets/{p.name}.svg" alt="{escape(p.alt, quote=True)}" width="{pct}%" align="top"/>'
+        img = f'<img src="assets/{p.name}.svg" alt="{escape(p.alt, quote=True)}" width="{pct}%" align="{"middle" if p.name.endswith("-h") else "top"}"/>'
         tag = f'<a href="{escape(p.href)}">{img}</a>' if p.href else f'<a name="{p.anchor or p.name}">{img}</a>'
         if p.name.endswith("-h"):
             out.append(f"<summary>{tag}</summary>")
