@@ -42,7 +42,7 @@ def hero():
     # ---- the proof: five results
     results = [("FORD, INDIA", "ford", "$350K+", "annual business value", "Conversational AI", "#4fc3bb"),
                ("TRIANZ, INDIA", "trianz", "$1.6M+", "revenue generated", "AI consulting clients", "#efa467"),
-               ("ST ENGINEERING, SINGAPORE", "stengg", "$150K", "projected savings a year", "Predictive Analytics|client: Singapore Police Force", "#6f9ee8"),
+               ("ST ENGINEERING, SINGAPORE", "stengg", "$150K", "projected savings a year", "client: Singapore Police Force", "#6f9ee8"),
                ("360DIALOG, GERMANY", "360dialog", "$235K", "fraud losses prevented", "per year", "#b09ee5"),
                ("CLANITY, INDIA", "clanity", "500+", "active users", "founded the company", "#b7db63")]
     band, bw = "", 944 / 5
