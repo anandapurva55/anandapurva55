@@ -40,9 +40,9 @@ def hero():
     scene = "".join(f'<g class="ripple" style="animation-delay:{k * BEAT / RINGS * 1.0 - BEAT:.2f}s">{dots}</g>' for k, dots in enumerate(rings) if dots)
 
     # ---- the proof: five results
-    results = [("FORD, INDIA", "ford", "$350K+", "annual business value", "conversational AI", "#4fc3bb"),
+    results = [("FORD, INDIA", "ford", "$350K+", "annual business value", "Conversational AI", "#4fc3bb"),
                ("TRIANZ, INDIA", "trianz", "$1.6M+", "revenue generated", "AI consulting clients", "#efa467"),
-               ("ST ENGINEERING, SINGAPORE", "stengg", "$150K", "projected savings a year", "client: Singapore Police Force", "#6f9ee8"),
+               ("ST ENGINEERING, SINGAPORE", "stengg", "$150K", "projected savings a year", "Predictive Analytics|client: Singapore Police Force", "#6f9ee8"),
                ("360DIALOG, GERMANY", "360dialog", "$235K", "fraud losses prevented", "per year", "#b09ee5"),
                ("CLANITY, INDIA", "clanity", "500+", "active users", "founded the company", "#b7db63")]
     band, bw = "", 944 / 5
@@ -55,7 +55,8 @@ def hero():
         mark = logo_box(slug, cx - 60, 333, 120, 29, bg=PANEL, align="xMidYMid") or mono_tile(label[:2], col, cx - 15, 333, 29)
         band += (f'<rect class="proof" {at(t, 3.0)} x="{x + 5:.1f}" y="305" width="{bw - 10:.1f}" height="158" rx="16" fill="{col}" fill-opacity=".13" stroke="{col}" stroke-width="1.8"/>'
                  f'{mark}' + text(cx, 323, label, 10, 700, col, f"letter-spacing:{0.4 if len(label) > 20 else 1.4}px", MONO)
-                 + text(cx, 399, m, 36, 800, INK, "letter-spacing:-1px") + text(cx, 424, c1, 12.5, 700, BODY) + text(cx, 443, c2, 11, 500, MUTED))
+                 + text(cx, 399, m, 36, 800, INK, "letter-spacing:-1px") + text(cx, 424, c1, 12.5, 700, BODY)
+                 + (text(cx, 440, c2.split("|")[0], 11, 500, MUTED) + text(cx, 455, c2.split("|")[1], 10.5, 500, MUTED) if "|" in c2 else text(cx, 443, c2, 11, 500, MUTED)))
 
     css = ("@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1}}.rise{animation:rise .8s ease-out both}"
            "@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(70px,22px)}}.drift{animation:drift 14s ease-in-out infinite}.drift2{animation:drift 18s ease-in-out infinite reverse}"
