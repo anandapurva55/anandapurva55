@@ -10,14 +10,22 @@ import struct
 import zlib
 from html import escape
 
-from assetlib import BODY, FONT, INK, MUTED, OUT, WRITTEN, round_path
+from assetlib import FONT, MUTED, OUT, WRITTEN, round_path
 from gen_backing import CSS as BK_CSS, column_backing
 from gen_compose import _inner, _namespace
 import readme_content as C
 
 CW, M, R = 1056, 28, 22                      # column width, side margin, card corner radius
-HEAD_A, HEAD_B = "#82b4ff", "#aaa6ff"         # the heading blue -> indigo, lightened a little so it reads on green
-LINK = "#8dbcff"
+HEAD_A, HEAD_B, BODY, INK, LINK = "#82b4ff", "#aaa6ff", "#d9d5cc", "#f4f0e8", "#8dbcff"     # light text for the green sections
+
+
+def set_theme(green):
+    """Green sections use light text; the section with no panel behind it uses mid-tone text that reads on both GitHub themes."""
+    global HEAD_A, HEAD_B, BODY, INK, LINK
+    if green:
+        HEAD_A, HEAD_B, BODY, INK, LINK = "#82b4ff", "#aaa6ff", "#d9d5cc", "#f4f0e8", "#8dbcff"
+    else:
+        HEAD_A, HEAD_B, BODY, INK, LINK = "#3b82e6", "#7c6ae6", "#737f8f", "#667385", "#4a8fe0"
 
 
 # ------------------------------------------------------------------ text layout
@@ -92,6 +100,7 @@ class Piece:
     def __init__(self, name, h, fg, href=None, anchor=None, alt="", corners=(0, 0, 0, 0), defs=""):
         self.name, self.h, self.fg, self.href, self.anchor, self.alt, self.corners, self.defs = name, h, fg, href, anchor, alt, corners, defs
         self.y0 = 0
+        self.sec = None
 
 
 def heading_piece(key, anchor):
@@ -117,10 +126,13 @@ def quote_piece(name, md, bar=True):
 
 def link_piece(name, icon, label, text, url, note=None):
     h = 50
-    ico = {"trophy": ('<path d="M-7 -9H7V-2a7 7 0 0 1-14 0Z M-7 -6H-12a5 5 0 0 0 6 6 M7 -6H12a5 5 0 0 1-6 6 M0 5V10 M-5 12H5" fill="none" stroke="#f2b24d" stroke-width="2.4" '
-                       'stroke-linecap="round" stroke-linejoin="round"/>'),
-           "camera": ('<rect x="-12" y="-7" width="18" height="14" rx="3" fill="none" stroke="#8dbcff" stroke-width="2.4"/><path d="M6 -2L13 -6V6L6 2" fill="none" '
-                      'stroke="#8dbcff" stroke-width="2.4" stroke-linejoin="round"/>')}[icon]
+    ico = {"trophy": ('<defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e8a33a"/></linearGradient></defs>'
+                      '<path d="M-8 -14L-2 -3L2 -5L-3 -14Z" fill="#5b8def"/><path d="M8 -14L2 -3L-2 -5L3 -14Z" fill="#35c6e8"/>'
+                      '<circle cx="0" cy="4" r="9.5" fill="url(#gm)" stroke="#c98a22" stroke-width="1.2"/><circle cx="0" cy="4" r="6.2" fill="none" stroke="#fff3c4" stroke-width="1.2" stroke-opacity=".9"/>'
+                      '<path d="M0 -0.6L1.4 2.6L4.8 3L2.3 5.3L3 8.6L0 6.9L-3 8.6L-2.3 5.3L-4.8 3L-1.4 2.6Z" fill="#fff8dc"/>'),
+           "camera": ('<defs><linearGradient id="gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ab4ff"/><stop offset="1" stop-color="#a98bff"/></linearGradient></defs>'
+                      '<rect x="-14" y="-11" width="28" height="19" rx="4" fill="url(#gp)"/><rect x="-11.5" y="-8.5" width="23" height="14" rx="2" fill="#10162b" fill-opacity=".55"/>'
+                      '<path d="M-3 -5L5 -1.5L-3 2Z" fill="#fff"/><path d="M-5 12H5 M0 8V12" stroke="#a98bff" stroke-width="2.2" stroke-linecap="round"/>')}[icon]
     lw = len(label) * 19 * .56
     tx = M + 40
     fg = (f'<g transform="translate({M + 14},26)">{ico}</g>'
@@ -174,7 +186,11 @@ def card_piece(name, raw_svg, x, y, scale=1.0, bottom=14, href=None, alt="", cli
 
 
 # ------------------------------------------------------------------ the page
+GREEN = {"expertise": "green", "tech": "indigo"}        # the only sections with a panel behind them, and its colour
+
+
 def build_pieces():
+    set_theme(False)
     P, masters = [], {}
 
     def add(piece, row=None):
@@ -192,7 +208,7 @@ def build_pieces():
                                    f'<g clip-path="url(#mt)"><rect width="1000" height="574" fill="#0e0f11"/>{grp}</g></g>'))
     xs = [0, M + 200, M + 400, M + 600, M + 800, CW]
     for i, key in enumerate(("awards", "projects", "expertise", "tech", "contact")):
-        tgt = "award" if key == "awards" else key
+        tgt = {"awards": "c-award-text", "projects": "c-projects-text", "expertise": "expertise-card", "tech": "tech-card", "contact": "contact-card"}[key]   # inside each section, so the tab opens it
         p = add(Piece(f"c-tab-{key}", M + 84, None, href=f"https://github.com/anandapurva55#user-content-{tgt}", alt=C.ALTS[f"top-{key}"]), "tabs")
         p.master, p.window, p.w = "top", (xs[i], 0, xs[i + 1] - xs[i], M + 84), xs[i + 1] - xs[i]
     p = add(Piece("c-hero", 490, None, anchor="hero-card", alt=C.ALTS["top-hero"]))
@@ -221,13 +237,18 @@ def build_pieces():
         a.half, b.half, a.w, b.w = 0, 1, CW / 2, CW / 2
     add(card_piece("c-tile-taxi", raw("tile-taxi.svg"), M, 0, 1.0, href=link("taxi"), alt=C.ALTS["tile-taxi"]))
 
-    # ---- expertise and tech stack: the existing cards, unchanged, inside the column
+    # ---- expertise and tech stack: the existing cards, unchanged, on the green panel
+    set_theme(False)                                     # headings never sit on green
     add(heading_piece("expertise", "expertise"))
+    set_theme(True)
     add(card_piece("c-expertise", raw("stack.svg"), 0, 0, 1.0, alt=C.ALTS["stack"], clip_corners=(0, 0, 0, 0))).anchor = "expertise-card"
+    set_theme(False)
     add(heading_piece("tech", "tech"))
+    set_theme(True)
     add(card_piece("c-tech", raw("toolbox.svg"), 0, 0, 1.0, alt=C.ALTS["toolbox"], clip_corners=(0, 0, 0, 0))).anchor = "tech-card"
 
     # ---- contact: the card and its two buttons, one card cut into three clickable slices
+    set_theme(False)
     add(heading_piece("contact", "contact"))
     grp = ""
     for k, (f, x, y) in enumerate((("cta.svg", 0, 0), ("bar-email.svg", 0, 352), ("bar-whatsapp.svg", 500, 352))):
@@ -241,54 +262,91 @@ def build_pieces():
                                    ("whatsapp", (CW / 2, 352, CW / 2, ch - 352 + M), "https://wa.me/917903283465", None)):
         p = add(Piece(f"c-contact-{key}", win[3], None, href=href, anchor=anchor, alt=C.ALTS[f"contact-{key}"]), "bars" if key != "card" else None)
         p.master, p.window, p.w = "contact", win, win[2]
+    sec = None                                           # tabs + hero stay outside; every later heading opens a collapsible section
+    for p in P:
+        if p.name.startswith("c-") and p.name.endswith("-h"):
+            sec = p.name[2:-2]
+        p.sec = sec
     return P, masters
 
 
 def write_all(P, masters):
-    # vertical offsets in the page-long coordinate system; pieces that share a row (tabs, half tiles, buttons) share one offset
-    y, rows = 0, {}
+    # vertical offsets, restarting in every collapsible section so a collapsed heading still has its own complete green background;
+    # pieces that share a row (tabs, half tiles, buttons) share one offset
+    y, rows, prev, totals = 0, {}, object(), {}
     for p in P:
+        if p.sec != prev:
+            y, prev = 0, p.sec
         if p.row not in rows:
             rows[p.row] = [y, p.h]
             y += p.h
         else:
             rows[p.row][1] = max(rows[p.row][1], p.h)
-    total = y
+        totals[p.sec] = y
     for p in P:
         p.y0, p.h = rows[p.row]
     for p in P:
+        total = totals[p.sec]
         if getattr(p, "master", None):
             m = masters[p.master]
             ym = next(q for q in P if q.name == m["first"]).y0
             wx, wy, ww, wh = p.window
-            bdefs, bbody = column_backing(CW, total, ym, m["h"])
-            body = (f'<defs>{bdefs}<clipPath id="oc"><path d="{round_path(CW, m["h"], *m["corners"])}"/></clipPath></defs>'
-                    f'<g clip-path="url(#oc)">{bbody}{m["content"]}</g>')
-            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{ww:g}" height="{wh:g}" viewBox="{wx:g} {wy:g} {ww:g} {wh:g}"><style>{BK_CSS}</style>{body}</svg>')
+            if p.sec not in GREEN:
+                body = m["content"]
+            else:
+                bdefs, bbody = column_backing(CW, total, ym, m["h"], GREEN[p.sec])
+                body = (f'<defs>{bdefs}<clipPath id="oc"><path d="{round_path(CW, m["h"], *m["corners"])}"/></clipPath></defs>'
+                        f'<g clip-path="url(#oc)">{bbody}{m["content"]}</g>')
+            if p.sec in GREEN:
+                body = f'<style>{BK_CSS}</style>' + body
+            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{ww:g}" height="{wh:g}" viewBox="{wx:g} {wy:g} {ww:g} {wh:g}">{body}</svg>')
         else:
             w = getattr(p, "w", CW)
-            bdefs, bbody = column_backing(CW, total, p.y0, p.h)
-            shift = f' transform="translate({-w * getattr(p, "half", 0)},0)"' if hasattr(p, "half") else ""
-            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:g}" height="{p.h:g}" viewBox="0 0 {w:g} {p.h:g}"><defs>{bdefs}</defs>'
-                   f'<style>{BK_CSS}@keyframes grow{{from{{transform:scaleX(0)}}to{{transform:scaleX(1)}}}}.grow{{transform-box:fill-box;transform-origin:0 50%;animation:grow 1.2s ease-out both}}</style>'
-                   f'<g{shift}>{bbody}</g>{p.fg}</svg>')
+            keyframes = "@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}.grow{transform-box:fill-box;transform-origin:0 50%;animation:grow 1.2s ease-out both}"
+            if p.sec not in GREEN or p.name.endswith("-h"):                                       # transparent: the page shows through
+                svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:g}" height="{p.h:g}" viewBox="0 0 {w:g} {p.h:g}"><style>{keyframes}</style>{p.fg}</svg>'
+            else:
+                bdefs, bbody = column_backing(CW, total, p.y0, p.h, GREEN[p.sec])
+                shift = f' transform="translate({-w * getattr(p, "half", 0)},0)"' if hasattr(p, "half") else ""
+                svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:g}" height="{p.h:g}" viewBox="0 0 {w:g} {p.h:g}"><defs>{bdefs}</defs>'
+                       f'<style>{BK_CSS}{keyframes}</style><g{shift}>{bbody}</g>{p.fg}</svg>')
         (OUT / f"{p.name}.svg").write_text(svg, encoding="utf-8")
         WRITTEN.add(f"{p.name}.svg")
-    return total
+    return totals
 
 
 def readme_block(P):
-    """The README body: every picture in order, no blank lines, so the pictures stack with no gaps."""
-    lines, prev_row = [], None
+    """The README body. The hero stays as it is; every section after it is a collapsed <details> whose summary is its heading picture."""
+    out, lines, prev_row, cur = [], [], None, False
+
+    def flush():
+        if lines:
+            out.append("\n".join(lines))
+            lines.clear()
+
     for p in P:
+        if p.sec != cur:
+            flush()
+            if isinstance(cur, str):
+                out.append("</details>")
+            cur, prev_row = p.sec, None
+            if cur is not None:
+                out.append("<details>")
         pct = f"{(getattr(p, 'w', CW) / CW) * 100:.4f}".rstrip("0").rstrip(".")
         if hasattr(p, "half"):
             pct = "49.99"                              # both halves equal, so they have exactly the same height and no hairline between rows
+        if p.name.endswith("-h"):
+            pct = "98"                                 # leaves room for the open/close arrow on the same line
         img = f'<img src="assets/{p.name}.svg" alt="{escape(p.alt, quote=True)}" width="{pct}%" align="top"/>'
         tag = f'<a href="{escape(p.href)}">{img}</a>' if p.href else f'<a name="{p.anchor or p.name}">{img}</a>'
-        if lines and p.row == prev_row and p.row is not None:
+        if p.name.endswith("-h"):
+            out.append(f"<summary>{tag}</summary>")
+        elif lines and p.row == prev_row and p.row is not None:
             lines[-1] += tag
         else:
             lines.append(tag)
         prev_row = p.row
-    return '<div align="center">\n' + "\n".join(lines) + "\n</div>\n"
+    flush()
+    if isinstance(cur, str):
+        out.append("</details>")
+    return '<div align="center">\n' + "\n".join(out) + "\n</div>\n"
