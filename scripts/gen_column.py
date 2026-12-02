@@ -222,7 +222,11 @@ def build_pieces():
     add(slide_piece("c-award-slide"))
     add(link_piece("c-award-link1", "trophy", C.AWS_LINK["label"], C.AWS_LINK["text"], C.AWS_LINK["url"]))
     add(link_piece("c-award-link2", "camera", C.DEMO_LINK["label"], C.DEMO_LINK["text"], C.DEMO_LINK["url"], C.DEMO_LINK["note"]))
-    add(heading_piece("academic", "academic"))
+    sub = add(heading_piece("commendation", "commendation"))
+    sub.name = "c-commendation-sub"                      # a heading inside the Awards section, not a section of its own
+    add(quote_piece("c-commendation-text", C.COMMENDATION))
+    sub = add(heading_piece("academic", "academic"))
+    sub.name = "c-academic-sub"                          # a heading inside the Awards section, not a section of its own
     add(quote_piece("c-academic-text", C.ACADEMIC))
 
     # ---- projects
