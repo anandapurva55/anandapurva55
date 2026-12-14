@@ -45,7 +45,7 @@ GROUPS = [
      None),
     ("AMAZON WEB SERVICES (AWS)", PALETTE["AMAZON"], "aws",
      [("Bedrock", "bedrock"), ("SageMaker", "sagemaker"), ("Lambda", "lambda"), ("EC2", "ec2"), ("ECS", "ecs"), ("Fargate", "fargate"),
-      ("App Runner", "apprunner"), ("S3", "s3"), ("DynamoDB", "dynamodb"), ("RDS", "rds"), ("Glue", "glue"), ("Athena", "athena"),
+      ("S3", "s3"), ("DynamoDB", "dynamodb"), ("RDS", "rds"), ("Glue", "glue"), ("Athena", "athena"),
       ("OpenSearch", "opensearch"), ("CloudFront", "cloudfront"), ("CloudWatch", "cloudwatch"), ("Step Functions", "stepfunctions"),
       ("Cognito", "cognito"), ("WAF", "waf"), ("IAM", "iam"), ("EventBridge", "eventbridge"), ("QuickSight", "quicksight"),
       ("CloudFormation", "cloudformation"), ("CDK", "cdk"), ("CodeBuild", "codebuild"), ("ECR", "ecr"),
