@@ -26,7 +26,7 @@
 </details>
 <details>
 <summary><a name="tech"><img src="assets/c-tech-h.8ca8d7a4.svg" alt="Tools &amp; technologies I use" width="92%" align="middle"/></a></summary>
-<a name="tech-card"><img src="assets/c-tech.c42e69b4.svg" alt="Tools and technologies I use, a logo wall: Generative and agentic AI; ML and data science; data and analytics; Amazon Web Services (AWS) including SageMaker, Lambda, ECS, S3, Glue and Athena; Google Cloud Platform (GCP) including BigQuery, Cloud Run, Cloud Build and Vertex AI; MLOps, security and observability; and languages, frameworks and dev tools." width="100%" align="top"/></a>
+<a name="tech-card"><img src="assets/c-tech.994b820d.svg" alt="Tools and technologies I use, a logo wall: Generative and agentic AI; ML and data science; data and analytics; Amazon Web Services (AWS) including SageMaker, Lambda, ECS, S3, Glue and Athena; Google Cloud Platform (GCP) including BigQuery, Cloud Run, Cloud Build and Vertex AI; MLOps, security and observability; and languages, frameworks and dev tools." width="100%" align="top"/></a>
 </details>
 <details>
 <summary><a name="contact"><img src="assets/c-contact-h.16a3ba06.svg" alt="Get in touch" width="92%" align="middle"/></a></summary>

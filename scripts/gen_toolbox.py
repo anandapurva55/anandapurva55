@@ -49,7 +49,7 @@ GROUPS = [
       ("OpenSearch", "opensearch"), ("CloudFront", "cloudfront"), ("CloudWatch", "cloudwatch"), ("Step Functions", "stepfunctions"),
       ("Cognito", "cognito"), ("WAF", "waf"), ("IAM", "iam"), ("EventBridge", "eventbridge"), ("QuickSight", "quicksight"),
       ("CloudFormation", "cloudformation"), ("CDK", "cdk"), ("CodeBuild", "codebuild"), ("ECR", "ecr"),
-      ("Secrets Manager", "secretsmanager"), ("Load Balancer", "elb"), ("SNS", "sns"), ("VPC", "vpc"), ("Systems Manager", "ssm"), ("Personalize", "personalize"), ("Data Firehose", "kinesis"), ("CodePipeline", "codepipeline"), ("Data Automation", "bedrock")],
+      ("Secrets Manager", "secretsmanager"), ("Load Balancer", "elb"), ("SNS", "sns"), ("VPC", "vpc"), ("Systems Manager", "ssm"), ("Personalize", "personalize"), ("Data Firehose", "kinesis"), ("CodePipeline", "codepipeline")],
      None),
     ("GOOGLE CLOUD PLATFORM (GCP)", PALETTE["GOOGLE"], "googlecloud",
      [("BigQuery", "bigquery"), ("Cloud Run", "cloudrun"), ("Cloud Build", "cloudbuild"), ("Cloud Storage", "googlecloudstorage"),
