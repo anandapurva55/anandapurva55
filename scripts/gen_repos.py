@@ -197,7 +197,7 @@ TILES = [
     dict(file="tile-claims.svg", wide=True, n="01", flag="FLAGSHIP · AWS", col=SKY, draw=d_claims, dh=230, motif="dots",
          title="Agentic Claims Adjudication",
          desc="Multi-agent AI that reads a motor claim, retrieves the policy wording and recommends a decision. Plain code calculates the payout, and a person always signs off.",
-         stats=[("98.7%", "decision accuracy on 78 held-out claims"), ("0", "red-team attacks succeeded (29)"), ("$0.035", "model cost per claim, optimised"), ("523", "automated tests")],
+         stats=[("98.7%", "decision accuracy on 78 held-out claims"), ("0", "red-team attacks succeeded (29)"), ("$0.035", "model cost per claim, optimised"), ("525", "automated tests")],
          tools=[("AI · AGENTS", "Strands Agents · MCP · Amazon Bedrock (Nova 2 Lite, Claude Haiku 4.5, Claude Sonnet 4.6) · Bedrock Guardrails · Knowledge Bases on S3 Vectors · Titan Text Embeddings V2 · Bedrock Data Automation · AgentCore Memory · RAG · QLoRA fine-tuning (Transformers, PEFT, TRL, bitsandbytes) on SageMaker"),
                 ("APP", "Python 3.12 · FastAPI · Pydantic · boto3 · React 19 · TypeScript · Vite · Vitest · uv"),
                 ("AWS", "ECS Fargate · ALB · CloudFront · WAF · Cognito · Secrets Manager · S3 · DynamoDB · Glue · Athena · QuickSight · CloudWatch · AWS CDK"),

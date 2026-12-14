@@ -199,7 +199,7 @@ def stack(column=False):
     h4 = 92 + 2 * ch + 16 + 24
     ys[4] = y
     out += tier_frame(x0, y, tw, h4, AM, "04", "PRODUCTION", "I keep it fast, safe and affordable.")
-    for j, ic in enumerate(["aws", "googlecloud", "terraform", "docker", "kubernetes", "githubactions"]):
+    for j, ic in enumerate(["aws", "googlecloud", "terraform", "docker", "githubactions"]):
         out += logo(ic, x0 + 26 + j * 46, y + 52, 30, bg=PANEL) or ""
     for i, (title, col, vis, cap, _logos) in enumerate(CARDS):
         r, c = divmod(i, 3)

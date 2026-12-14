@@ -29,7 +29,7 @@ ICONIFY = {
     "cognito": "logos:aws-cognito", "waf": "logos:aws-waf", "iam": "logos:aws-iam", "eventbridge": "logos:aws-eventbridge",
     "quicksight": "logos:aws-quicksight", "cloudformation": "logos:aws-cloudformation", "codebuild": "logos:aws-codebuild",
     "secretsmanager": "logos:aws-secrets-manager", "elb": "logos:aws-elb", "sns": "logos:aws-sns", "vpc": "logos:aws-vpc",
-    "ssm": "logos:aws-systems-manager", "kinesis": "logos:aws-kinesis",
+    "ssm": "logos:aws-systems-manager", "kinesis": "logos:aws-kinesis", "codepipeline": "logos:aws-codepipeline",
     # Google Cloud
     "bigquery": "gcp:bigquery", "cloudrun": "gcp:cloud-run", "cloudbuild": "gcp:cloud-build", "apigee": "gcp:apigee-api-platform",
     "vertexai": "gcp:vertexai", "vscode": "logos:visual-studio-code", "claudecode": "logos:claude-code", "cloudlogging": "gcp:cloud-logging", "cloudscheduler": "gcp:cloud-scheduler",
@@ -43,6 +43,7 @@ ICONIFY = {
 
 # slug -> direct URL (official sources: AWS icon set, project repos, company sites, Fluent Emoji)
 DIRECT = {
+    "personalize.svg": "https://raw.githubusercontent.com/weibeld/aws-icons-svg/main/q1-2022/Architecture-Service-Icons_01312022/Arch_Machine-Learning/64/Arch_Amazon-Personalize_64.svg",
     "bedrock.svg": "https://raw.githubusercontent.com/AwesomeLogos/aws-icons/master/docs/images/Architecture-Service-Icons/Arch_Machine-Learning/64/Arch_Amazon-Bedrock_64.svg",
     # concepts without a brand mark: distinct colour pictures from Microsoft's open-source Fluent Emoji set (MIT)
     "i-rag.svg": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Books/Flat/books_flat.svg",
@@ -70,7 +71,7 @@ DIRECT = {
     "360dialog.png": "https://framerusercontent.com/images/jIuaZADY7mDxeIXC0MTLYIGQUGI.png",
 }
 
-SIMPLE = ["githubcopilot", "sqlite", "apachearrow", "tekton", "hoppscotch", "ford", "python", "pytorch", "tensorflow", "keras", "scikitlearn", "huggingface", "docker", "kubernetes", "terraform", "postgresql", "snowflake",
+SIMPLE = ["nestjs", "nextdotjs", "githubcopilot", "sqlite", "apachearrow", "tekton", "hoppscotch", "ford", "python", "pytorch", "tensorflow", "keras", "scikitlearn", "huggingface", "docker", "kubernetes", "terraform", "postgresql", "snowflake",
           "fastapi", "streamlit", "github", "cursor", "postman", "jira", "apachespark", "ray", "langchain", "googlecloud", "googlecloudstorage",
           "dynatrace", "sonarqubeserver", "claude", "googlegemini", "meta", "ollama", "mlflow", "react", "gmail", "whatsapp", "numpy", "pandas",
           "gurobi", "opensearch", "modelcontextprotocol", "fossa", "anthropic"]
