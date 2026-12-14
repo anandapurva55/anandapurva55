@@ -165,7 +165,7 @@ def radar(col, w, h):                 # Security & observability: a radar sweepi
 def api(col, w, h):                   # Backend: a request going out through client -> gateway -> validation -> service -> data, and the response coming home
     ink = f'fill="none" stroke="{col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
     cy, bw, bh = h * .52, 64, 58
-    xs = [650 + i * 77 for i in range(5)]       # clear of the six logos
+    xs = [650 + i * 77 for i in range(5)]       # clear of the five logos
     client = f'<rect {ink} x="-26" y="-18" width="52" height="34" rx="5"/><path {ink} d="M-26 -8H26"/>' + "".join(_dot(-19 + k * 7, -13, col, 2, delay=-k * .4) for k in range(3)) + f'<path {ink} d="M-14 2H6M-14 9H14"/>'
     gate = f'<path {ink} d="M0 -21L21 -13V1C21 13 11 19 0 23C-11 19 -21 13 -21 1V-13Z"/><path {ink} d="M-8 -5l-6 6l6 6M8 -5l6 6l-6 6M3 -8l-6 18"/>'
     valid = f'<path {ink} d="M-17 -21H8L18 -11V21H-17Z M8 -21V-11H18"/><path {ink} d="M-9 -7H4M-9 1H10"/><path {ink} d="M-7 11l5 5l11 -11"/>'

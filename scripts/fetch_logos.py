@@ -43,7 +43,6 @@ ICONIFY = {
 
 # slug -> direct URL (official sources: AWS icon set, project repos, company sites, Fluent Emoji)
 DIRECT = {
-    "imblearn.png": "https://raw.githubusercontent.com/scikit-learn-contrib/imbalanced-learn/master/doc/_static/img/logo.png",
     "personalize.svg": "https://raw.githubusercontent.com/weibeld/aws-icons-svg/main/q1-2022/Architecture-Service-Icons_01312022/Arch_Machine-Learning/64/Arch_Amazon-Personalize_64.svg",
     "bedrock.svg": "https://raw.githubusercontent.com/AwesomeLogos/aws-icons/master/docs/images/Architecture-Service-Icons/Arch_Machine-Learning/64/Arch_Amazon-Bedrock_64.svg",
     # concepts without a brand mark: distinct colour pictures from Microsoft's open-source Fluent Emoji set (MIT)
