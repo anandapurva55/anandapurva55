@@ -24,8 +24,8 @@ PALETTE = {
 GROUPS = [
     # (title, colour, badge logo for the title, items, "also" line for tools without a public logo)
     ("GENERATIVE & AGENTIC AI", PALETTE["GENERATIVE"], None,
-     [("MCP", "mcp"), ("RAG", "i-rag"), ("Semantic Search", "i-semantic"), ("Embeddings", "i-embed"), ("Fine-tuning (SFT)", "i-finetune"),
-      ("LoRA / QLoRA", "i-qlora"), ("Prompt Engineering", "i-prompt"), ("LLM-as-a-Judge", "i-judge"), ("Strands Agents", "strands"),
+     [("MCP", "mcp"), ("RAG", "i-rag"), ("Semantic Search", "i-semantic"), ("Embeddings", "i-embed"), ("Fine-tuning|SFT·LoRA·QLoRA", "i-finetune"),
+      ("Prompt Engineering", "i-prompt"), ("LLM-as-a-Judge", "i-judge"), ("Strands Agents", "strands"),
       ("LangChain", "langchain-i"), ("Hugging Face", "huggingface"), ("Claude", "claude"), ("Gemini", "googlegemini"),
       ("GPT", "openai"), ("Llama", "meta"), ("Qwen", "qwen"), ("Amazon Nova", "nova"), ("Ollama", "ollama")],
      None),
@@ -143,6 +143,8 @@ def toolbox(column=False):
 
 
 def lines_for(name):
+    if "|" in name:                            # explicit line break
+        return name.split("|")
     if len(name) <= 13:
         return [name]
     return wrap(name, 100, 11.5, .6)
