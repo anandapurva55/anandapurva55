@@ -14,7 +14,7 @@ ALTS = {
  "top-expertise": "Expertise: from algorithms to production AI",
  "top-tech": "Tech Stack: tools and technologies I use",
  "top-contact": "Contact: let's build together",
- "top-hero": "Apurva Anand. M.S., Business Analytics, National University of Singapore. Impact: $350K+ annual business value at Ford, India; $1.6M+ revenue generated at Trianz, India; $150K projected annual savings at ST Engineering, Singapore, for the Singapore Police Force; $235K annual fraud losses prevented at 360dialog, Germany; and 500+ active users at Clanity, India, a company Apurva founded.",
+ "top-hero": "Apurva Anand. M.S., Business Analytics, National University of Singapore. Impact: $350K+ additional annual revenue at Ford, India, from conversational AI; $1.6M+ revenue generated at Trianz, India; $150K projected annual savings at ST Engineering, Singapore, from predictive analytics for the Singapore Police Force; $235K annual fraud losses prevented at 360dialog, Germany, from fraud detection, as a data science consultant; and 500+ active users at Clanity, India, a company Apurva founded, covering business strategy, recommender systems and full-stack development.",
  "h-award": "Global award-winning work",
  "aws-nova-competition-results": "Amazon Nova Partner Demo Competition results: TCS first place, Trianz and SyncWords finalists",
  "h-academic": "Academic Excellence Award",

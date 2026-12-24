@@ -12,7 +12,7 @@ from assetlib import (AM, BG, BLUR, BODY, EM, FLOW_CSS, FONT, INK, LAV, MONO, MU
 def hero():
     """Calm statement: name, what I do and the proof, centred. One even field of soft light fills the upper half, a ripple passing
     through it again and again in the same five colours as the result columns; the words themselves stay still, and below, the five results light up one after another."""
-    W, H, T = 1000, 490, 6.0
+    W, H, T = 1000, 512, 6.0
     nus = base64.b64encode((OUT / "nus-logo.png").read_bytes()).decode()
     DES, BLD, SHP, VAL = "#b09ee5", "#4fc3bb", "#6f9ee8", "#efa467"          # background glows and the value phrase
 
@@ -40,23 +40,23 @@ def hero():
     scene = "".join(f'<g class="ripple" style="animation-delay:{k * BEAT / RINGS * 1.0 - BEAT:.2f}s">{dots}</g>' for k, dots in enumerate(rings) if dots)
 
     # ---- the proof: five results
-    results = [("FORD, INDIA", "ford", "$350K+", "annual business value", "Conversational AI", "#4fc3bb"),
-               ("TRIANZ, INDIA", "trianz", "$1.6M+", "revenue generated", "AI consulting clients", "#efa467"),
-               ("ST ENGINEERING, SINGAPORE", "stengg", "$150K", "projected savings a year", "client: Singapore Police Force", "#6f9ee8"),
-               ("360DIALOG, GERMANY", "360dialog", "$235K", "fraud losses prevented", "per year", "#b09ee5"),
-               ("CLANITY, INDIA", "clanity", "500+", "active users", "founded the company", "#b7db63")]
+    results = [("FORD, INDIA", "ford", "$350K+", "additional annual revenue", "Conversational AI", "#4fc3bb"),
+               ("TRIANZ, INDIA", "trianz", "$1.6M+", "revenue generated", "AI Consulting Clients", "#efa467"),
+               ("ST ENGINEERING, SINGAPORE", "stengg", "$150K", "projected savings a year", "Predictive Analytics|client: Singapore Police Force", "#6f9ee8"),
+               ("360DIALOG, GERMANY", "360dialog", "$235K", "fraud prevented per year", "Fraud Detection|Client Consulting", "#b09ee5"),
+               ("CLANITY, INDIA", "clanity", "500+", "active users (founder)", "Business Strategy|Recommender Systems|Full-Stack Development", "#b7db63")]
     band, bw = "", 944 / 5
     for i, (label, slug, m, c1, c2, col) in enumerate(results):
         x = 28 + i * bw
         cx = x + bw / 2
         t = i * .45
         if i:
-            band += f'<line x1="{x:.1f}" y1="316" x2="{x:.1f}" y2="452" stroke="#fff" stroke-opacity=".1"/>'
-        mark = logo_box(slug, cx - 60, 333, 120, 29, bg=PANEL, align="xMidYMid") or mono_tile(label[:2], col, cx - 15, 333, 29)
-        band += (f'<rect class="proof" {at(t, 3.0)} x="{x + 5:.1f}" y="305" width="{bw - 10:.1f}" height="158" rx="16" fill="{col}" fill-opacity=".13" stroke="{col}" stroke-width="1.8"/>'
-                 f'{mark}' + text(cx, 323, label, 10, 700, col, f"letter-spacing:{0.4 if len(label) > 20 else 1.4}px", MONO)
-                 + text(cx, 399, m, 36, 800, INK, "letter-spacing:-1px") + text(cx, 424, c1, 12.5, 700, BODY)
-                 + (text(cx, 440, c2.split("|")[0], 11, 500, MUTED) + text(cx, 455, c2.split("|")[1], 10.5, 500, MUTED) if "|" in c2 else text(cx, 443, c2, 11, 500, MUTED)))
+            band += f'<line x1="{x:.1f}" y1="302" x2="{x:.1f}" y2="478" stroke="#fff" stroke-opacity=".1"/>'
+        mark = logo_box(slug, cx - 60, 320, 120, 29, bg=PANEL, align="xMidYMid") or mono_tile(label[:2], col, cx - 15, 320, 29)
+        band += (f'<rect class="proof" {at(t, 3.0)} x="{x + 5:.1f}" y="291" width="{bw - 10:.1f}" height="194" rx="16" fill="{col}" fill-opacity=".13" stroke="{col}" stroke-width="1.8"/>'
+                 f'{mark}' + text(cx, 310, label, 10, 700, col, f"letter-spacing:{0.4 if len(label) > 20 else 1.4}px", MONO)
+                 + text(cx, 387, m, 36, 800, INK, "letter-spacing:-1px") + text(cx, 413, c1, 12.5, 700, BODY)
+                 + "".join(text(cx, (439 if "|" not in c2 else 433) + k * 17, ln, 11.5, 500, MUTED) for k, ln in enumerate(c2.split("|"))))
 
     css = ("@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1}}.rise{animation:rise .8s ease-out both}"
            "@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(70px,22px)}}.drift{animation:drift 14s ease-in-out infinite}.drift2{animation:drift 18s ease-in-out infinite reverse}"
@@ -74,16 +74,16 @@ def hero():
     <ellipse class="drift" cx="240" cy="40" rx="440" ry="250" fill="url(#a1)"/><ellipse class="drift2" cx="760" cy="60" rx="440" ry="250" fill="url(#a2)"/><ellipse class="drift" cx="500" cy="520" rx="560" ry="200" fill="url(#a3)"/>
   </g>
   <g clip-path="url(#c)">{scene}</g>
-  <g class="rise">{text(500, 116, "Apurva Anand", 80, 800, INK, "letter-spacing:-2.5px")}</g>
+  <g class="rise">{text(500, 98, "Apurva Anand", 80, 800, INK, "letter-spacing:-2.5px")}</g>
   <g class="rise" style="animation-delay:.2s">
-    <text x="500" y="167" text-anchor="middle" style="font:500 22px {FONT};fill:{BODY}">I design, build and ship GenAI and ML solutions at enterprise scale</text>
-    <text x="500" y="198" text-anchor="middle" style="font:500 22px {FONT};fill:{BODY}">that generate <tspan style="fill:url(#money);font-weight:800">measurable business value</tspan>.</text>
-    <rect x="262" y="222" width="106" height="48" rx="10" fill="#ffffff"/>
-    <image href="data:image/png;base64,{nus}" x="268" y="226" width="94" height="40" preserveAspectRatio="xMidYMid meet"/>
-    <text x="384" y="242" style="font:800 18px {FONT};fill:{INK}">M.S., Business Analytics</text>
-    <text x="384" y="266" style="font:600 16px {FONT};fill:{INK}">National University of Singapore<tspan style="fill:{MUTED}">  ·  </tspan><tspan style="fill:url(#aurora);font-weight:800">6 yrs in AI/ML</tspan></text>
+    <text x="500" y="146" text-anchor="middle" style="font:500 22px {FONT};fill:{BODY}">I design, build and ship GenAI and ML solutions at enterprise scale</text>
+    <text x="500" y="177" text-anchor="middle" style="font:500 22px {FONT};fill:{BODY}">that generate <tspan style="fill:url(#money);font-weight:800">measurable business value</tspan>.</text>
+    <rect x="262" y="201" width="106" height="48" rx="10" fill="#ffffff"/>
+    <image href="data:image/png;base64,{nus}" x="268" y="205" width="94" height="40" preserveAspectRatio="xMidYMid meet"/>
+    <text x="384" y="221" style="font:800 18px {FONT};fill:{INK}">M.S., Business Analytics</text>
+    <text x="384" y="245" style="font:600 16px {FONT};fill:{INK}">National University of Singapore<tspan style="fill:{MUTED}">  ·  </tspan><tspan style="fill:url(#aurora);font-weight:800">6 yrs in AI/ML</tspan></text>
   </g>
-  <rect x="28" y="300" width="944" height="168" rx="22" fill="{PANEL}" fill-opacity=".72" stroke="#fff" stroke-opacity=".1"/>
+  <rect x="28" y="286" width="944" height="204" rx="22" fill="{PANEL}" fill-opacity=".72" stroke="#fff" stroke-opacity=".1"/>
   {band}
 </svg>"""
     write("hero.svg", svg)
