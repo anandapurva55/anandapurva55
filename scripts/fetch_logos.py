@@ -71,7 +71,7 @@ DIRECT = {
     "360dialog.png": "https://framerusercontent.com/images/jIuaZADY7mDxeIXC0MTLYIGQUGI.png",
 }
 
-SIMPLE = ["nestjs", "nextdotjs", "githubcopilot", "sqlite", "apachearrow", "tekton", "hoppscotch", "ford", "python", "pytorch", "tensorflow", "keras", "scikitlearn", "huggingface", "docker", "kubernetes", "terraform", "postgresql", "snowflake",
+SIMPLE = ["google", "nestjs", "nextdotjs", "githubcopilot", "sqlite", "apachearrow", "tekton", "hoppscotch", "ford", "python", "pytorch", "tensorflow", "keras", "scikitlearn", "huggingface", "docker", "kubernetes", "terraform", "postgresql", "snowflake",
           "fastapi", "streamlit", "github", "cursor", "postman", "jira", "apachespark", "ray", "langchain", "googlecloud", "googlecloudstorage",
           "dynatrace", "sonarqubeserver", "claude", "googlegemini", "meta", "ollama", "mlflow", "react", "gmail", "whatsapp", "numpy", "pandas",
           "gurobi", "opensearch", "modelcontextprotocol", "fossa", "anthropic"]

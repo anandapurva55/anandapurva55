@@ -13,6 +13,7 @@ from html import escape
 from assetlib import FONT, MUTED, OUT, WRITTEN, round_path
 from gen_backing import CSS as BK_CSS, column_backing
 from gen_compose import _inner, _namespace
+from gen_hero import HERO_H
 import readme_content as C
 
 import os
@@ -205,16 +206,16 @@ def build_pieces():
     for k, (f, x, y) in enumerate([(f"nav-{n}.svg", i * 200, 0) for i, n in enumerate(("award", "projects", "expertise", "tech", "contact"))] + [("hero.svg", 0, 84)]):
         w, h, inner = _inner(_namespace(raw(f), f"t{k}_"))
         grp += f'<svg x="{x}" y="{y}" width="{w:g}" height="{h:g}" viewBox="0 0 {w:g} {h:g}">{inner}</svg>'
-    masters["top"] = dict(h=M + 574, first="c-tab-awards", corners=(R, R, 0, 0),
-                          content=(f'<defs><clipPath id="mt"><path d="{round_path(1000, 574, R, R, R, R)}"/></clipPath></defs><g transform="translate({M},{M})">'
-                                   f'<g clip-path="url(#mt)"><rect width="1000" height="574" fill="#0e0f11"/>{grp}</g></g>'))
+    masters["top"] = dict(h=M + 84 + HERO_H, first="c-tab-awards", corners=(R, R, 0, 0),
+                          content=(f'<defs><clipPath id="mt"><path d="{round_path(1000, 84 + HERO_H, R, R, R, R)}"/></clipPath></defs><g transform="translate({M},{M})">'
+                                   f'<g clip-path="url(#mt)"><rect width="1000" height="{84 + HERO_H}" fill="#0e0f11"/>{grp}</g></g>'))
     xs = [0, M + 200, M + 400, M + 600, M + 800, CW]
     for i, key in enumerate(("awards", "projects", "expertise", "tech", "contact")):
         tgt = {"awards": "c-award-text", "projects": "c-projects-text", "expertise": "expertise-card", "tech": "tech-card", "contact": "contact-card"}[key]   # inside each section, so the tab opens it and scrolls there
         p = add(Piece(f"c-tab-{key}", M + 84, None, href=f"{TAB_BASE}#user-content-{tgt}", alt=C.ALTS[f"top-{key}"]), "tabs")
         p.master, p.window, p.w = "top", (xs[i], 0, xs[i + 1] - xs[i], M + 84), xs[i + 1] - xs[i]
-    p = add(Piece("c-hero", 490, None, anchor="hero-card", alt=C.ALTS["top-hero"]))
-    p.master, p.window, p.w = "top", (0, M + 84, CW, 490), CW
+    p = add(Piece("c-hero", HERO_H, None, anchor="hero-card", alt=C.ALTS["top-hero"]))
+    p.master, p.window, p.w = "top", (0, M + 84, CW, HERO_H), CW
 
     # ---- awards
     add(heading_piece("award", "award"))
@@ -222,6 +223,9 @@ def build_pieces():
     add(slide_piece("c-award-slide"))
     add(link_piece("c-award-link1", "trophy", C.AWS_LINK["label"], C.AWS_LINK["text"], C.AWS_LINK["url"]))
     add(link_piece("c-award-link2", "camera", C.DEMO_LINK["label"], C.DEMO_LINK["text"], C.DEMO_LINK["url"], C.DEMO_LINK["note"]))
+    sub = add(heading_piece("ford", "ford"))
+    sub.name = "c-ford-sub"                              # a heading inside the Awards section, not a section of its own
+    add(quote_piece("c-ford-text", C.FORD))
     sub = add(heading_piece("commendation", "commendation"))
     sub.name = "c-commendation-sub"                      # a heading inside the Awards section, not a section of its own
     add(quote_piece("c-commendation-text", C.COMMENDATION))
