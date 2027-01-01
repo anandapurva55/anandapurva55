@@ -45,7 +45,7 @@ def hero():
     # ---- the proof: five results
     results = [("FORD, INDIA", "ford", "$350K+", "added annual revenue", "Conversational AI", "#4fc3bb"),
                ("TRIANZ, INDIA", "trianz", "$1.6M+", "revenue generated", "AI Consulting Clients", "#efa467"),
-               ("TURING, CLIENT: GOOGLE", "turing", "44→59%", "Gemini accuracy", "Reinforcement Learning|through Human Feedback|(RLHF)", "#e99cca"),
+               ("TURING, USA", "turing", "44→59%", "Gemini accuracy", "Reinforcement Learning|through Human Feedback|(RLHF) for Google", "#e99cca"),
                ("ST ENGINEERING, SINGAPORE", "stengg", "$150K", "projected savings a year", "Predictive Analytics|for Singapore Police Force", "#6f9ee8"),
                ("360DIALOG, GERMANY", "360dialog", "$235K", "fraud prevented a year", "Fraud Detection|Client Consulting", "#b09ee5"),
                ("CLANITY, INDIA", "clanity", "500+", "active users (founder)", "Business Strategy|Recommender Systems|Full-Stack Development", "#b7db63")]
