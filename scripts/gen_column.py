@@ -218,10 +218,12 @@ def build_pieces():
     p.master, p.window, p.w = "top", (0, M + 84, CW, HERO_H), CW
 
     # ---- awards
-    add(heading_piece("ford", "award"))                  # the newest award opens the section
+    add(heading_piece("award", "award"))                 # the section's broad title; each award below is a heading inside it
+    sub = add(heading_piece("ford", "ford"))
+    sub.name = "c-ford-sub"                              # a heading inside the Awards section, not a section of its own
     add(quote_piece("c-ford-text", C.FORD))
-    sub = add(heading_piece("award", "global-award"))
-    sub.name = "c-award-sub"                             # a heading inside the Awards section, not a section of its own
+    sub = add(heading_piece("trianz", "trianz"))
+    sub.name = "c-trianz-sub"
     add(quote_piece("c-award-text", C.AWARD))
     add(slide_piece("c-award-slide"))
     add(link_piece("c-award-link1", "trophy", C.AWS_LINK["label"], C.AWS_LINK["text"], C.AWS_LINK["url"]))
