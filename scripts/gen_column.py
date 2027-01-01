@@ -211,21 +211,21 @@ def build_pieces():
                                    f'<g clip-path="url(#mt)"><rect width="1000" height="{84 + HERO_H}" fill="#0e0f11"/>{grp}</g></g>'))
     xs = [0, M + 200, M + 400, M + 600, M + 800, CW]
     for i, key in enumerate(("awards", "projects", "expertise", "tech", "contact")):
-        tgt = {"awards": "c-award-text", "projects": "c-projects-text", "expertise": "expertise-card", "tech": "tech-card", "contact": "contact-card"}[key]   # inside each section, so the tab opens it and scrolls there
+        tgt = {"awards": "c-ford-text", "projects": "c-projects-text", "expertise": "expertise-card", "tech": "tech-card", "contact": "contact-card"}[key]   # inside each section, so the tab opens it and scrolls there
         p = add(Piece(f"c-tab-{key}", M + 84, None, href=f"{TAB_BASE}#user-content-{tgt}", alt=C.ALTS[f"top-{key}"]), "tabs")
         p.master, p.window, p.w = "top", (xs[i], 0, xs[i + 1] - xs[i], M + 84), xs[i + 1] - xs[i]
     p = add(Piece("c-hero", HERO_H, None, anchor="hero-card", alt=C.ALTS["top-hero"]))
     p.master, p.window, p.w = "top", (0, M + 84, CW, HERO_H), CW
 
     # ---- awards
-    add(heading_piece("award", "award"))
+    add(heading_piece("ford", "award"))                  # the newest award opens the section
+    add(quote_piece("c-ford-text", C.FORD))
+    sub = add(heading_piece("award", "global-award"))
+    sub.name = "c-award-sub"                             # a heading inside the Awards section, not a section of its own
     add(quote_piece("c-award-text", C.AWARD))
     add(slide_piece("c-award-slide"))
     add(link_piece("c-award-link1", "trophy", C.AWS_LINK["label"], C.AWS_LINK["text"], C.AWS_LINK["url"]))
     add(link_piece("c-award-link2", "camera", C.DEMO_LINK["label"], C.DEMO_LINK["text"], C.DEMO_LINK["url"], C.DEMO_LINK["note"]))
-    sub = add(heading_piece("ford", "ford"))
-    sub.name = "c-ford-sub"                              # a heading inside the Awards section, not a section of its own
-    add(quote_piece("c-ford-text", C.FORD))
     sub = add(heading_piece("commendation", "commendation"))
     sub.name = "c-commendation-sub"                      # a heading inside the Awards section, not a section of its own
     add(quote_piece("c-commendation-text", C.COMMENDATION))

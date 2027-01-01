@@ -85,7 +85,7 @@ def hero():
     <rect x="262" y="201" width="106" height="48" rx="10" fill="#ffffff"/>
     <image href="data:image/png;base64,{nus}" x="268" y="205" width="94" height="40" preserveAspectRatio="xMidYMid meet"/>
     <text x="384" y="221" style="font:800 18px {FONT};fill:{INK}">M.S., Business Analytics</text>
-    <text x="384" y="245" style="font:600 16px {FONT};fill:{INK}">National University of Singapore<tspan style="fill:{MUTED}">  ·  </tspan><tspan style="fill:url(#aurora);font-weight:800">6 yrs in AI/ML</tspan></text>
+    <text x="384" y="245" style="font:600 16px {FONT};fill:{INK}">National University of Singapore<tspan style="fill:{MUTED}">  ·  </tspan><tspan style="fill:url(#aurora);font-weight:800">6+ yrs in AI/ML</tspan></text>
   </g>
   <rect x="28" y="286" width="944" height="204" rx="22" fill="{PANEL}" fill-opacity=".72" stroke="#fff" stroke-opacity=".1"/>
   {band}
